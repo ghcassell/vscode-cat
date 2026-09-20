@@ -67,6 +67,49 @@ The status bar shows the remaining time; click it to start or pause.
 | `pomocat.snoozeMinutes` | `5` | Minutes added when you ask for more time |
 | `pomocat.catName` | `Mochi` | Your cat's name |
 
+## Building and installing from source
+
+You'll need [Node.js](https://nodejs.org/) 18 or newer and VS Code 1.85 or newer.
+
+1. Clone the repo and install the dependencies:
+
+   ```bash
+   git clone <this repo's URL>
+   cd vscode-cat
+   npm install
+   ```
+
+2. Package the extension into a `.vsix` file. This compiles the TypeScript
+   first (via the `vscode:prepublish` script), so there is no separate build step:
+
+   ```bash
+   npx @vscode/vsce package --allow-missing-repository
+   ```
+
+   That produces `pomocat-<version>.vsix` in the repo root. (`vsce` is fetched by
+   `npx`; there's nothing to add to `package.json`. The
+   `--allow-missing-repository` flag skips the prompt about `package.json` having
+   no `repository` field.)
+
+3. Install the `.vsix`, using either of these:
+
+   - **From the command line:**
+
+     ```bash
+     code --install-extension pomocat-0.2.1.vsix
+     ```
+
+     Use the file name that step 2 printed if the version has changed.
+
+   - **From VS Code:** open the Extensions view, choose the `…` menu at the top
+     right, pick **Install from VSIX…**, and select the file.
+
+4. Reload the window (`Developer: Reload Window`) if VS Code asks you to. The paw
+   icon then appears in the activity bar.
+
+To uninstall, run `code --uninstall-extension pomocat.pomocat` or remove it from
+the Extensions view.
+
 ## Developing
 
 ```bash
@@ -75,7 +118,7 @@ npm run compile   # or: npm run watch
 ```
 
 Then press <kbd>F5</kbd> in VS Code to launch an Extension Development Host with
-PomoCat loaded.
+PomoCat loaded. You don't need to package or install anything for this.
 
 ### Layout
 
