@@ -55,10 +55,10 @@ function seededRandom(seed) {
 const BLACK_FUR = ["#0d0c11", "#17161c", "#24232b", "#35333e", "#504d5b"];
 const WHITE_FUR = ["#aeb4c4", "#cdd2de", "#e4e7ef", "#f6f7fb", "#ffffff"];
 const CREAM_FUR = ["#c9b8a8", "#e0d3c6", "#f0e8df", "#faf6f1", "#ffffff"];
-const GINGER_FUR = ["#9c5022", "#c06c2e", "#d98a42", "#e9a764", "#f5c998"];
-const RUST_FUR = ["#7d3a14", "#94481b", "#ab5723", "#bf682d", "#d07c3c"];
-const SAND_FUR = ["#c08a5a", "#d6a878", "#e8c49c", "#f3dcc0", "#fbeedd"];
-const TABBY_FUR = ["#4a3322", "#6d4d31", "#916a43", "#b58c5e", "#d3b084"];
+const GINGER_FUR = ["#8f5518", "#b37425", "#cb9138", "#dfae5c", "#f0cf94"];
+const RUST_FUR = ["#6f3d12", "#864f19", "#9d6322", "#b3772d", "#c78c3f"];
+const SAND_FUR = ["#b98b4e", "#d1a96a", "#e5c68f", "#f1ddb7", "#faeed8"];
+const TABBY_FUR = ["#55351a", "#7d5325", "#a67434", "#c6974e", "#dfba7c"];
 const DARK_FUR = ["#150f0d", "#231916", "#35271f", "#4c392c", "#69513e"];
 const SMOKE_FUR = ["#1d1b1f", "#2f2c31", "#464248", "#656067", "#8d878e"];
 
@@ -140,15 +140,15 @@ const COATS = {
     head: liliHead, body: liliBody, leg: liliLeg, foot: CREAM_FUR, tail: SMOKE_FUR,
     arm: (x, y) => (y < 22 ? CREAM_FUR : Math.sin(y * 0.4) > 0.5 ? DARK_FUR : GINGER_FUR),
     white: CREAM_FUR,
-    skin: "#7a5233",
+    skin: "#8a5c2a",
     footSkin: "#f0e8df",
     tailSkin: "#2f2c31",
-    furG: ["#a87a4c", "#7a5233", "#4a3322"],
+    furG: ["#bb8840", "#8a5c2a", "#55351a"],
     puffG: ["#ffffff", "#f6f1ea"],
     eyeG: ["#4f7a45", "#7da352", "#c3cc74", "#8b9a48"],
     spokes: "rgb(226, 232, 150)",
     pupil: [7.2, 8.6],
-    liner: "#e0ac74", // pale fur ringing the eyes
+    liner: "#e3b468", // pale fur ringing the eyes
     mouth: "#8a4348",
     bibWidth: 37,
     earG: ["#d9b3ab", "#a87f74"],
