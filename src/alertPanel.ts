@@ -1,10 +1,12 @@
 import * as vscode from "vscode";
+import { Cat } from "./cat";
 import { Phase } from "./timer";
 
 export interface AlertRequest {
   finished: Phase;
   next: Phase;
   catName: string;
+  cat: Cat;
   catCount: number;
   snoozeMinutes: number;
   /** True when the next phase auto-started while this alert was raised. */
@@ -151,7 +153,7 @@ export class AlertPanel {
     <p class="hint">Enter to continue · Esc to dismiss</p>
   </div>
 
-  <script nonce="${nonce}">window.POMOCAT_ALERT = { catCount: ${req.catCount} };</script>
+  <script nonce="${nonce}">window.POMOCAT_ALERT = { catCount: ${req.catCount}, cat: "${req.cat}" };</script>
   <script nonce="${nonce}" src="${uri("cat.js")}"></script>
   <script nonce="${nonce}" src="${uri("alert.js")}"></script>
 </body>

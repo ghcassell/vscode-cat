@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { catName, changeCat, chosenCat } from "./cat";
 import { PomodoroTimer, TimerState, formatClock } from "./timer";
 
 /** Hosts the webview with the cat in it and keeps it in sync with the timer. */
@@ -25,7 +26,7 @@ export class CatViewProvider implements vscode.WebviewViewProvider {
     view.webview.onDidReceiveMessage((msg: { type: string }) => {
       switch (msg.type) {
         case "ready":
-          this.refreshName(this.catName());
+          this.refreshCat();
           this.post(this.timer.snapshot());
           break;
         case "toggle":
@@ -36,6 +37,9 @@ export class CatViewProvider implements vscode.WebviewViewProvider {
           break;
         case "skip":
           this.timer.skip();
+          break;
+        case "changeCat":
+          void changeCat();
           break;
       }
     });
@@ -50,12 +54,9 @@ export class CatViewProvider implements vscode.WebviewViewProvider {
     this.webview?.postMessage({ type: "pet" });
   }
 
-  refreshName(name: string): void {
-    this.webview?.postMessage({ type: "name", name });
-  }
-
-  private catName(): string {
-    return vscode.workspace.getConfiguration("pomocat").get<string>("catName", "Mochi") || "Mochi";
+  /** Tell the webview which cat to draw and what it is called. */
+  refreshCat(): void {
+    this.webview?.postMessage({ type: "cat", cat: chosenCat(), name: catName() });
   }
 
   private post(s: TimerState): void {
@@ -111,6 +112,7 @@ export class CatViewProvider implements vscode.WebviewViewProvider {
       <button id="toggle" class="primary">Start</button>
       <button id="skip" title="Skip to the next session">Skip</button>
       <button id="reset" title="Restart this session">Reset</button>
+      <button id="changeCat" title="Switch to the other cat">Change cat</button>
     </div>
 
     <p class="paws" id="paws" aria-label="completed sessions"></p>

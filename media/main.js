@@ -12,10 +12,9 @@
     hearts: document.getElementById("hearts"),
     toggle: document.getElementById("toggle"),
     skip: document.getElementById("skip"),
-    reset: document.getElementById("reset")
+    reset: document.getElementById("reset"),
+    changeCat: document.getElementById("changeCat")
   };
-
-  el.slot.innerHTML = catMarkup();
 
   const CIRCUMFERENCE = 2 * Math.PI * 54;
   const PHASE_LABEL = { work: "Focus", shortBreak: "Short break", longBreak: "Long break" };
@@ -48,7 +47,8 @@
     ]
   };
 
-  let catName = "Mochi";
+  let catName = "Luci";
+  let drawnCat = "";
   let lastKey = "";
   let petTimer;
 
@@ -108,13 +108,19 @@
   el.toggle.addEventListener("click", () => vscode.postMessage({ type: "toggle" }));
   el.skip.addEventListener("click", () => vscode.postMessage({ type: "skip" }));
   el.reset.addEventListener("click", () => vscode.postMessage({ type: "reset" }));
+  el.changeCat.addEventListener("click", () => vscode.postMessage({ type: "changeCat" }));
 
   window.addEventListener("message", (event) => {
     const msg = event.data;
     if (msg.type === "state") {
       render(msg);
-    } else if (msg.type === "name") {
+    } else if (msg.type === "cat") {
       catName = msg.name;
+      // "ready" is sent after every petting too; only redraw for a different cat
+      if (msg.cat !== drawnCat) {
+        drawnCat = msg.cat;
+        el.slot.innerHTML = catMarkup(undefined, msg.cat);
+      }
       lastKey = "";
     } else if (msg.type === "pet") {
       pet();

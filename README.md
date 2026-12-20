@@ -3,6 +3,9 @@
 A pomodoro timer for VS Code, guarded by a black ragdoll cat with green‑yellow
 eyes, a white bib, white feet and a white chin with an off-centre black blob.
 
+Prefer a fluffier guard? Click **Change cat** (or set `pomocat.cat` to `lili`) for Lili, a calico tabby with
+green eyes, tufted ears, a big white ruff, white socks and a smoky tail.
+
 The cat lives in its own sidebar panel and reacts to your session:
 
 | When | What the cat does |
@@ -18,7 +21,7 @@ Every finished focus session adds a 🐾 under the timer.
 ## The takeover
 
 A notification is too easy to ignore, so when a session ends PomoCat takes over
-the whole editor area with copies of the sidebar cat. Some bounce up and down
+the whole editor area with a herd of Lucis and Lilis. Some bounce up and down
 along the bottom of the screen; others leap on from above, sink their claws in,
 and slowly slide down — leaving scratch marks that slowly fade — before letting go.
 It stays until you answer it:
@@ -65,7 +68,8 @@ The status bar shows the remaining time; click it to start or pause.
 | `pomocat.alertStyle` | `takeover` | `takeover`, `notification`, `both` or `none` |
 | `pomocat.alertCats` | `6` | How many cats appear during the takeover |
 | `pomocat.snoozeMinutes` | `5` | Minutes added when you ask for more time |
-| `pomocat.catName` | `Mochi` | Your cat's name |
+| `pomocat.cat` | `luci` | Which cat you get: `luci` or `lili` |
+| `pomocat.catName` | *(empty)* | Your cat's name; empty uses the cat's own |
 
 ## Building and installing from source
 
@@ -125,9 +129,10 @@ PomoCat loaded. You don't need to package or install anything for this.
 ```
 src/timer.ts      pomodoro clock — pure logic, no VS Code imports
 src/extension.ts  commands, status bar, notifications
+src/cat.ts        which cat is chosen, and its name
 src/catView.ts    the sidebar webview host
 src/alertPanel.ts the full-editor takeover panel
-media/cat.js      the cat as inline SVG: sitting, or clinging by its claws
+media/cat.js      the cats (see COATS) as inline SVG: sitting, or clinging by its claws
 media/style.css   the sidebar cat's animations
 media/main.js     sidebar state → cat moods
 media/alert.css   hop and cling poses, dust and takeover layout
