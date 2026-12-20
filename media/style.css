@@ -224,6 +224,8 @@ body.phase-shortBreak .shut,
 body.phase-longBreak .shut {
     display: block;
 }
+body.phase-shortBreak .rim,
+body.phase-longBreak .rim,
 body.phase-shortBreak .eyeball,
 body.phase-longBreak .eyeball {
     display: none;
