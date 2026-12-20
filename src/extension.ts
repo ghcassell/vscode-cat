@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { Durations, Phase, PomodoroTimer, TimerState, formatClock } from "./timer";
 import { CatViewProvider } from "./catView";
 import { AlertPanel } from "./alertPanel";
+import { catName, chosenCat } from "./cat";
 
 const PHASE_LABEL: Record<Phase, string> = {
   work: "Focus",
@@ -17,10 +18,6 @@ function readDurations(): Durations {
     longBreak: cfg.get<number>("longBreakMinutes", 15),
     sessionsBeforeLongBreak: cfg.get<number>("sessionsBeforeLongBreak", 4)
   };
-}
-
-function catName(): string {
-  return vscode.workspace.getConfiguration("pomocat").get<string>("catName", "Mochi") || "Mochi";
 }
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -83,6 +80,7 @@ export function activate(context: vscode.ExtensionContext): void {
         finished,
         next,
         catName: name,
+        cat: chosenCat(),
         catCount: cfg.get<number>("alertCats", 6),
         snoozeMinutes: cfg.get<number>("snoozeMinutes", 5),
         autoStarted: auto
@@ -124,6 +122,7 @@ export function activate(context: vscode.ExtensionContext): void {
         finished: timer.snapshot().phase,
         next: timer.snapshot().phase,
         catName: catName(),
+        cat: chosenCat(),
         catCount: vscode.workspace.getConfiguration("pomocat").get<number>("alertCats", 6),
         snoozeMinutes: vscode.workspace.getConfiguration("pomocat").get<number>("snoozeMinutes", 5),
         autoStarted: timer.snapshot().running
@@ -136,8 +135,9 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!e.affectsConfiguration("pomocat")) {
         return;
       }
+      // cat first: the state posted by the timer then redraws the mood with the new name
+      view.refreshCat();
       timer.updateDurations(readDurations());
-      view.refreshName(catName());
       paint(timer.snapshot());
     })
   );

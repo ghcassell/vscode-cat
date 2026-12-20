@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A second cat: Lili, a fluffy calico tabby. Pick her with the **Change cat**
+  button in the sidebar or the new `pomocat.cat` setting. The takeover shows both cats, whichever one you picked.
+- `pomocat.catName` is now empty by default and falls back to the chosen cat's name.
+
 ## 0.2.1
 
 - The takeover now uses the sidebar cat instead of side-on runners: half the

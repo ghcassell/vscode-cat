@@ -92,10 +92,10 @@
     return x;
   }
 
-  function newClinger() {
+  function newClinger(cat) {
     const node = document.createElement("div");
     node.className = "kitty clinger";
-    node.innerHTML = catMarkup("cling");
+    node.innerHTML = catMarkup("cling", cat);
     field.appendChild(node);
     node.style.opacity = "0";
     const c = { node, state: "gone", respawnIn: 0, x: -1000, y: -1000, w: 0 };
@@ -105,7 +105,7 @@
 
   // (Re)launch a clinger: it leaps in from above the top edge.
   function launch(c) {
-    const w = Math.min(rand(120, 170), window.innerWidth * 0.3);
+    const w = Math.min(rand(170, 240), window.innerWidth * 0.3);
     const s = w / CAT_CLING_VIEW.width;
     Object.assign(c, {
       w,
@@ -210,16 +210,16 @@
 
   const hoppers = [];
 
-  function newHopper(i, count) {
+  function newHopper(i, count, cat) {
     const lane = window.innerWidth / count;
-    const w = Math.min(rand(100, 140), lane * 0.9);
+    const w = Math.min(rand(140, 195), lane * 0.9);
     const shadow = document.createElement("div");
     shadow.className = "ground-shadow";
     shadow.style.width = w * 0.6 + "px";
     const node = document.createElement("div");
     node.className = "kitty hopper";
     node.style.width = w + "px";
-    node.innerHTML = catMarkup("sit");
+    node.innerHTML = catMarkup("sit", cat);
     field.appendChild(shadow);
     field.appendChild(node);
 
@@ -307,12 +307,16 @@
   const clingerCount = Math.ceil(count / 2);
   const hopperCount = count - clingerCount;
 
+  // Luci and Lili take turns, the chosen cat first.
+  const cats = boot.cat === "lili" ? ["lili", "luci"] : ["luci", "lili"];
+  const nthCat = (n) => cats[n % 2];
+
   for (let i = 0; i < hopperCount; i++) {
-    newHopper(i, hopperCount);
+    newHopper(i, hopperCount, nthCat(clingerCount + i));
   }
   for (let i = 0; i < clingerCount; i++) {
     // stagger the arrivals
-    newClinger().respawnIn = i * rand(0.5, 1.1);
+    newClinger(nthCat(i)).respawnIn = i * rand(0.5, 1.1);
   }
 
   if (still) {

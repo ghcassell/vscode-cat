@@ -149,10 +149,23 @@
           "default": true,
           "description": "Show the cat and the remaining time in the status bar."
         },
+        "pomocat.cat": {
+          "type": "string",
+          "enum": [
+            "luci",
+            "lili"
+          ],
+          "enumDescriptions": [
+            "Luci, a black ragdoll with green-yellow eyes and a white bib.",
+            "Lili, a fluffy calico tabby with green eyes, tufted ears and a white ruff."
+          ],
+          "default": "luci",
+          "description": "Which cat guards your timer."
+        },
         "pomocat.catName": {
           "type": "string",
-          "default": "Luci",
-          "description": "Your cat's name."
+          "default": "",
+          "description": "Your cat's name. Leave empty to use the chosen cat's own name."
         },
         "pomocat.alertStyle": {
           "type": "string",
