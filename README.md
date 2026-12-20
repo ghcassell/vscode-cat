@@ -1,7 +1,7 @@
 # 🐾 PomoCat
 
 A pomodoro timer for VS Code, guarded by a black ragdoll cat with green‑yellow
-eyes, a white bib and white paws.
+eyes, a white bib, white feet and a white chin with an off-centre black blob.
 
 The cat lives in its own sidebar panel and reacts to your session:
 

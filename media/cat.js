@@ -1,4 +1,5 @@
-// The cat: a black ragdoll with green-yellow eyes, a white bib and white paws.
+// The cat: Luci, a black ragdoll with green-yellow eyes, a white bib, white feet
+// (black right down to them) and a white chin with an off-centre black blob.
 // Every part that moves gets its own id/class so the stylesheet can play with it.
 //
 // pose "sit"   — the sidebar cat, sitting on the floor.
@@ -116,14 +117,15 @@ function bodyFur(rnd, density) {
   );
 }
 
-// The bib: long white chest hair, widest under the chin and tapering to a point.
+// The bib: long white chest hair, widest under the chin and dropping to a
+// narrow point between the front legs.
 function bibFur(rnd, density) {
-  return fur(rnd, WHITE_FUR, 330 * density, 1.7, () => {
-    const t = rnd();
+  return fur(rnd, WHITE_FUR, 520 * density, 1.9, () => {
+    const t = rnd() ** 1.3;
     const side = rnd() * 2 - 1;
     return {
-      x: 100 + side * 21 * (1 - t * 0.85),
-      y: 110 + t * 40,
+      x: 100 + side * (26 * (1 - t) + 1),
+      y: 110 + t * 46,
       angle: Math.PI / 2 - side * 0.55,
       len: 13,
       light: 0.8 - Math.abs(side) * 0.3 - t * 0.15
@@ -164,6 +166,27 @@ function headFur(rnd, density) {
     fur(rnd, BLACK_FUR, 760 * density, 1.2, () => hair(rnd() * Math.PI * 2, Math.sqrt(rnd()) * 0.96, 0)) +
     fur(rnd, BLACK_FUR, 190 * density, 1.6, () => hair(rnd() * Math.PI * 2, 0.96, 1.5))
   );
+}
+
+// The white chin, running down into the bib, with Luci's black blob just off centre.
+function chinMarkup(rnd, density) {
+  return `<path d="M100 107.5 C 106 110, 112 115, 114 121 Q 100 127 86 121 C 88 115, 94 110, 100 107.5 Z" fill="#e4e7ef" />
+    ${fur(rnd, WHITE_FUR, 150 * density, 1.2, () => {
+      const t = rnd();
+      const side = rnd() * 2 - 1;
+      return {
+        x: 100 + side * (3 + t * 11),
+        y: 110 + t * 11,
+        angle: Math.PI / 2 - side * 0.6,
+        len: 4 + t * 4,
+        light: 0.85 - Math.abs(side) * 0.2
+      };
+    })}
+    ${ellipse(104.5, 115, 4.2, 3.6, "#17161c")}
+    ${fur(rnd, BLACK_FUR, 40 * density, 1.1, () => {
+      const a = rnd() * Math.PI * 2;
+      return { x: 104.5 + Math.cos(a) * 3.4, y: 115 + Math.sin(a) * 2.8, angle: Math.PI / 2 - Math.cos(a) * 0.6, len: 3, light: 0.25 };
+    })}`;
 }
 
 /* ---------- face ---------- */
@@ -251,18 +274,15 @@ function toes(cx, cy, rx, ry, rise) {
   }).join("");
 }
 
-// A front leg with a white sock, standing on the floor and seen from the front.
+// A white foot on the floor, seen from the front. No sock: the leg is black right
+// down to the toes.
 function standingPaw(rnd, density, cx) {
-  return `${ellipse(cx, 171, 12.5, 11, "url(#bibG)")}
+  return `${ellipse(cx, 169, 12.5, 11, "#1b1a21")}
       ${toes(cx, 179, 5, 6.2, -1.3)}
-      ${fur(rnd, WHITE_FUR, 55 * density, 1.1, () => {
+      ${fur(rnd, BLACK_FUR, 90 * density, 1.5, () => {
+        // the black of the leg, just brushing the tops of the toes
         const side = rnd() * 2 - 1;
-        return { x: cx + side * 11, y: 165 + rnd() * 8, angle: Math.PI / 2 - side * 0.5, len: 5, light: 0.75 };
-      })}
-      ${fur(rnd, BLACK_FUR, 60 * density, 1.5, () => {
-        // the black of the leg running down into the sock
-        const side = rnd() * 2 - 1;
-        return { x: cx + side * 12, y: 157 + rnd() * 4, angle: Math.PI / 2 - side * 0.15, len: 8, light: 0.4 };
+        return { x: cx + side * 12, y: 157 + rnd() * 9, angle: Math.PI / 2 - side * 0.15, len: 8, light: 0.4 };
       })}`;
 }
 
@@ -271,7 +291,7 @@ function legFur(rnd, density, cx) {
     const side = rnd() * 2 - 1;
     return {
       x: cx + side * 11.5,
-      y: 128 + rnd() * 32,
+      y: 135 + rnd() * 25,
       angle: Math.PI / 2 - side * 0.12,
       len: 9,
       light: 0.55 - Math.abs(side) * 0.4
@@ -382,6 +402,8 @@ function drawCat(pose) {
     <path class="brow brow-l" d="${taperedHair([81, 53], [68.5, 37], [55, 41], 1.8, 0.4)}"
           fill="#f2f4f8" opacity=".85" />
 
+    <g class="chin">${chinMarkup(rnd, density)}</g>
+
     <!-- muzzle -->
     <ellipse cx="91" cy="105" rx="13" ry="10" fill="url(#puffG)" />
     <ellipse cx="109" cy="105" rx="13" ry="10" fill="url(#puffG)" />
@@ -394,8 +416,10 @@ function drawCat(pose) {
       <path d="${[
         taperedHair([84, 101], [60, 91], [34, 91], 1.2, 0.3),
         taperedHair([84, 105], [58, 102], [33, 109], 1.2, 0.3),
+        taperedHair([85, 109], [62, 112], [39, 125], 1.2, 0.3),
         taperedHair([116, 101], [140, 91], [166, 91], 1.2, 0.3),
-        taperedHair([116, 105], [142, 102], [167, 109], 1.2, 0.3)
+        taperedHair([116, 105], [142, 102], [167, 109], 1.2, 0.3),
+        taperedHair([115, 109], [138, 112], [161, 125], 1.2, 0.3)
       ].join(" ")}" fill="#f2f4f8" />
     </g>
   </g>
