@@ -105,7 +105,7 @@
 
   // (Re)launch a clinger: it leaps in from above the top edge.
   function launch(c) {
-    const w = Math.min(rand(120, 170), window.innerWidth * 0.3);
+    const w = Math.min(rand(170, 240), window.innerWidth * 0.3);
     const s = w / CAT_CLING_VIEW.width;
     Object.assign(c, {
       w,
@@ -212,7 +212,7 @@
 
   function newHopper(i, count) {
     const lane = window.innerWidth / count;
-    const w = Math.min(rand(100, 140), lane * 0.9);
+    const w = Math.min(rand(140, 195), lane * 0.9);
     const shadow = document.createElement("div");
     shadow.className = "ground-shadow";
     shadow.style.width = w * 0.6 + "px";
