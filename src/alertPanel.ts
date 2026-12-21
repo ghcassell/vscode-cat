@@ -47,6 +47,7 @@ const NEXT_LABEL: Record<Phase, string> = {
 export class AlertPanel {
   private panel: vscode.WebviewPanel | undefined;
   private answered = false;
+  private mixPanel: vscode.WebviewPanel | undefined;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -100,6 +101,31 @@ export class AlertPanel {
     this.panel.reveal(vscode.ViewColumn.Active, false);
   }
 
+  /** Luci and Lili each peek, sit or drop once; the tab then closes itself. */
+  mix(): void {
+    if (this.panel || this.mixPanel) {
+      return;
+    }
+    const panel = vscode.window.createWebviewPanel(
+      "pomocat.mix",
+      "🐾 Luci & Lili",
+      { viewColumn: vscode.ViewColumn.Active, preserveFocus: true }, // keystrokes stay in your code
+      {
+        enableScripts: true,
+        localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, "media")],
+        retainContextWhenHidden: true
+      }
+    );
+    this.mixPanel = panel;
+    panel.onDidDispose(() => (this.mixPanel = undefined));
+    panel.webview.onDidReceiveMessage((msg: { type: string }) => {
+      if (msg.type === "done") {
+        panel.dispose();
+      }
+    });
+    panel.webview.html = this.html(panel.webview);
+  }
+
   close(): void {
     this.answered = true;
     this.panel?.dispose();
@@ -108,9 +134,11 @@ export class AlertPanel {
 
   dispose(): void {
     this.close();
+    this.mixPanel?.dispose();
   }
 
-  private html(webview: vscode.Webview, req: AlertRequest): string {
+  /** The takeover page for `req`, or without one the bare stage for a mix. */
+  private html(webview: vscode.Webview, req?: AlertRequest): string {
     const uri = (file: string) =>
       webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "media", file));
     const nonce = Array.from({ length: 32 }, () =>
@@ -118,6 +146,29 @@ export class AlertPanel {
         Math.floor(Math.random() * 62)
       ]
     ).join("");
+
+    const page = (bodyClass: string, card: string, boot: string) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link href="${uri("alert.css")}" rel="stylesheet" />
+<title>PomoCat</title>
+</head>
+<body class="${bodyClass}">
+  <canvas id="scratches" aria-hidden="true"></canvas>
+  <div id="field" aria-hidden="true"></div>
+${card}
+  <script nonce="${nonce}">window.POMOCAT_ALERT = ${boot};</script>
+  <script nonce="${nonce}" src="${uri("cat.js")}"></script>
+  <script nonce="${nonce}" src="${uri("alert.js")}"></script>
+</body>
+</html>`;
+
+    if (!req) {
+      return page("", "", "{ mix: true }");
+    }
 
     const goLabel = req.autoStarted
       ? "Got it"
@@ -128,19 +179,7 @@ export class AlertPanel {
     const sub = SUBLINE[req.finished] + (req.autoStarted ? " " + RUNNING_NOTE : "");
     const breakClass = req.next === "work" ? "" : " break-time";
 
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link href="${uri("alert.css")}" rel="stylesheet" />
-<title>PomoCat</title>
-</head>
-<body class="${breakClass.trim()}">
-  <canvas id="scratches" aria-hidden="true"></canvas>
-  <div id="field" aria-hidden="true"></div>
-
+    return page(breakClass.trim(), `
   <div class="card">
     <h1>${HEADLINE[req.finished](escapeHtml(req.catName))}</h1>
     <p class="sub">${sub}</p>
@@ -152,12 +191,7 @@ export class AlertPanel {
     </div>
     <p class="hint">Enter to continue · Esc to dismiss</p>
   </div>
-
-  <script nonce="${nonce}">window.POMOCAT_ALERT = { catCount: ${req.catCount}, cat: "${req.cat}" };</script>
-  <script nonce="${nonce}" src="${uri("cat.js")}"></script>
-  <script nonce="${nonce}" src="${uri("alert.js")}"></script>
-</body>
-</html>`;
+`, `{ catCount: ${req.catCount}, cat: "${req.cat}" }`);
   }
 }
 

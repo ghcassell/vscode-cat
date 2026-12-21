@@ -8,6 +8,7 @@
 
   const GRAVITY = 2400; // px/s², shared by every leap and fall
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const SIZE = { luci: 1, lili: 0.85 }; // Lili is a little smaller than Luci
 
   /* ---------------- the scratch layer ---------------- */
 
@@ -98,14 +99,14 @@
     node.innerHTML = catMarkup("cling", cat);
     field.appendChild(node);
     node.style.opacity = "0";
-    const c = { node, state: "gone", respawnIn: 0, x: -1000, y: -1000, w: 0 };
+    const c = { node, cat, state: "gone", respawnIn: 0, x: -1000, y: -1000, w: 0 };
     clingers.push(c);
     return c;
   }
 
   // (Re)launch a clinger: it leaps in from above the top edge.
   function launch(c) {
-    const w = Math.min(rand(170, 240), window.innerWidth * 0.3);
+    const w = Math.min(rand(170, 240), window.innerWidth * 0.3) * SIZE[c.cat];
     const s = w / CAT_CLING_VIEW.width;
     Object.assign(c, {
       w,
@@ -195,7 +196,7 @@
       if (c.y > H) {
         c.state = "gone";
         c.node.style.opacity = "0";
-        c.respawnIn = rand(0.6, 2.4);
+        c.respawnIn = boot.mix ? Infinity : rand(0.6, 2.4); // a mix drops once
       }
     } else if (c.state === "gone") {
       c.respawnIn -= dt;
@@ -212,7 +213,7 @@
 
   function newHopper(i, count, cat) {
     const lane = window.innerWidth / count;
-    const w = Math.min(rand(140, 195), lane * 0.9);
+    const w = Math.min(rand(140, 195), lane * 0.9) * SIZE[cat];
     const shadow = document.createElement("div");
     shadow.className = "ground-shadow";
     shadow.style.width = w * 0.6 + "px";
@@ -301,7 +302,98 @@
     h.shadow.style.opacity = String(shrink);
   }
 
+  /* ---------------- mix: one peek, sit or drop each (as on the TV) ---------------- */
+
+  function sitter(cat, right, peeks, wait) {
+    const node = document.createElement("div");
+    node.className = "kitty sitter";
+    node.innerHTML = catMarkup("sit", cat);
+    field.appendChild(node);
+
+    const W = window.innerWidth, H = window.innerHeight;
+    const w = Math.min(190, W * 0.3) * SIZE[cat];
+    const s = w / 200; // px per viewBox unit
+    const side = right ? 1 : -1;
+    const inset = (peeks ? -35 : rand(85, 105)) * s; // peeking, the feet stay outside
+    const spot = right ? W - inset : inset;
+    const floor = peeks ? rand(0.35, 0.9) * H : H - 6 * s;
+    const walk = Math.ceil((inset / s + 120) / 36) * 0.36; // shuffling steps from out of sight
+    const length = peeks ? 2 * 0.9 + 6 : 2 * walk + 16;
+    const smooth = (v) => v * v * (3 - 2 * v);
+    node.style.width = w + "px";
+    node.style.visibility = "hidden";
+    let age = -wait;
+
+    return function step(dt) {
+      age += dt;
+      if (age < 0) return true;
+      let x = spot, tilt;
+      if (peeks) {
+        // pivots round its off-screen feet: -70 degrees is hidden, 45 is leaning in
+        tilt = -side * (115 * smooth(Math.max(0, Math.min(1, age / 0.9, (length - age) / 0.9))) - 70);
+      } else {
+        const togo = Math.max(0, walk - age, age - walk - 16) / 0.36; // steps from its spot
+        const n = Math.floor(togo), f = togo - n;
+        x += side * (n + smooth(f)) * 36 * s;
+        tilt = (n % 2 ? 4 : -4) * Math.sin(Math.PI * f); // waddle
+      }
+      node.style.visibility = age < length ? "visible" : "hidden";
+      node.style.transform =
+        "translate3d(" + (x - 100 * s) + "px," + (floor - 186 * s) + "px,0) rotate(" + tilt + "deg)";
+      return age < length;
+    };
+  }
+
+  function mix() {
+    const swap = Math.random() < 0.5;
+    const dropper = Math.floor(Math.random() * 3); // 2 = neither, so one peeks and one sits
+    const peeks = Math.random() < 0.5;
+    const first = dropper < 2 ? dropper : Math.floor(Math.random() * 2);
+    const actors = ["luci", "lili"].map((cat, i) => {
+      const right = (i === 1) !== swap;
+      const wait = i === first ? 0 : rand(0.8, 3);
+      if (i !== dropper) {
+        return sitter(cat, right, dropper === 2 && i === 1 ? !peeks : peeks, wait);
+      }
+      const c = newClinger(cat);
+      c.respawnIn = 0;
+      let placed = false;
+      return (dt) => {
+        stepClinger(c, dt, window.innerHeight);
+        if (!placed && c.state !== "gone") { // keep it on its own half
+          placed = true;
+          const half = window.innerWidth / 2;
+          c.x = (right ? half : 0) + rand(0, Math.max(0, half - c.w));
+        }
+        return c.respawnIn !== Infinity;
+      };
+    });
+
+    let last = performance.now();
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const busy = actors.map((step) => step(dt)).includes(true);
+      drawScratches(now);
+      if (busy || scratches.length) {
+        requestAnimationFrame(frame);
+      } else {
+        vscode.postMessage({ type: "done" });
+      }
+    };
+    requestAnimationFrame(frame);
+  }
+
   /* ---------------- run ---------------- */
+
+  if (boot.mix) {
+    if (still) {
+      vscode.postMessage({ type: "done" }); // the mix is all motion
+    } else {
+      mix();
+    }
+    return; // no card, buttons or herd
+  }
 
   const count = Math.max(1, Math.min(24, boot.catCount || 6));
   const clingerCount = Math.ceil(count / 2);

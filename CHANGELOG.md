@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Mix every 45 min: Luci and Lili each peek, sit or drop, then leave (`pomocat.mixEvery45Minutes`).
+- Lili is drawn a little smaller than Luci in the takeover.
+- Cleaner bib on Luci, gold flecks in Lili's tail.
+
 ## Unreleased
 
 - A second cat: Lili, a fluffy calico tabby. Pick her with the **Change cat**

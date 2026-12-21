@@ -2,7 +2,7 @@
   "name": "pomocat",
   "displayName": "PomoCat — Playful Cat Pomodoro Timer",
   "description": "A pomodoro timer guarded by a black ragdoll cat with green-yellow eyes, a white bib and white paws.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "publisher": "pomocat",
   "license": "MIT",
   "engines": {
@@ -73,6 +73,10 @@
       {
         "command": "pomocat.focus",
         "title": "PomoCat: Show the Cat"
+      },
+      {
+        "command": "pomocat.mix",
+        "title": "PomoCat: Mix Luci and Lili Now"
       },
       {
         "command": "pomocat.unleash",
@@ -190,6 +194,11 @@
           "minimum": 1,
           "maximum": 24,
           "description": "How many cats appear during the takeover (half cling to the screen, half bounce)."
+        },
+        "pomocat.mixEvery45Minutes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Every 45 minutes, Luci and Lili each peek in, sit, or claw their way down an editor tab that closes itself."
         },
         "pomocat.snoozeMinutes": {
           "type": "number",

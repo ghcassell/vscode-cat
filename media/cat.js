@@ -124,6 +124,7 @@ const COATS = {
     pupil: [4.4, 11],
     mouth: "#060609",
     bibWidth: 26,
+    bibShadow: ["#a9a7b2", "#bcbac4", "#cfcdd6"], // fills the gaps so black doesn't speckle the white
     earG: ["#8a6873", "#33282f"],
     earTufts: ["#57505c", "#7d7480", "#a79fa9"],
     noseG: ["#eeb0ba", "#b8707f"],
@@ -143,6 +144,7 @@ const COATS = {
     skin: "#8a5c2a",
     footSkin: "#f0e8df",
     tailSkin: "#2f2c31",
+    tailFlecks: GINGER_FUR, // a little gold scattered through the smoke
     furG: ["#bb8840", "#8a5c2a", "#55351a"],
     puffG: ["#ffffff", "#f6f1ea"],
     eyeG: ["#4f7a45", "#7da352", "#c3cc74", "#8b9a48"],
@@ -537,6 +539,7 @@ function drawCat(pose, coat) {
       const side = rnd() * 2 - 1;
       return { x: 180 + side * 8, y: 112 - rnd() * 10, angle: -1.75 + side * 0.6, len: 12 * coat.fluff, light: 0.45 };
     })}
+    ${coat.tailFlecks ? furAlong(seededRandom(11), coat.tailFlecks, 40 * density, TAIL, 9 * coat.fluff, 11 * coat.fluff) : ""}
   </g>
 
   <!-- body -->
@@ -544,7 +547,7 @@ function drawCat(pose, coat) {
                         C 130 186, 147 180, 148 167 C 151 130, 140 92, 100 92 Z"
         fill="url(#furG)" />
   ${bodyFur(rnd, coat, density)}
-  <g class="bib">${bibFur(rnd, coat, density)}${coat.ruff ? ruffFur(rnd, density) : ""}</g>
+  <g class="bib">${coat.bibShadow ? bibFur(seededRandom(12), { white: coat.bibShadow, bibWidth: coat.bibWidth - 5 }, 2 * density) : ""}${bibFur(rnd, coat, density)}${coat.ruff ? ruffFur(rnd, density) : ""}</g>
 
   <!-- front legs, ending in white paws -->
   ${legFur(rnd, coat, density, 78)}${legFur(rnd, coat, density, 122)}

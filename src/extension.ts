@@ -104,7 +104,23 @@ export function activate(context: vscode.ExtensionContext): void {
 
   paint(timer.snapshot());
 
+  // Its own clock, apart from the pomodoro. Only the focused window plays it.
+  let mixTimer: ReturnType<typeof setInterval> | undefined;
+  const scheduleMix = () => {
+    clearInterval(mixTimer);
+    if (vscode.workspace.getConfiguration("pomocat").get<boolean>("mixEvery45Minutes", true)) {
+      mixTimer = setInterval(() => {
+        if (vscode.window.state.focused) {
+          alert.mix();
+        }
+      }, 45 * 60 * 1000);
+    }
+  };
+  scheduleMix();
+
   context.subscriptions.push(
+    { dispose: () => clearInterval(mixTimer) },
+    vscode.commands.registerCommand("pomocat.mix", () => alert.mix()),
     status,
     { dispose: () => timer.dispose() },
     { dispose: () => alert.dispose() },
@@ -134,6 +150,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration("pomocat")) {
         return;
+      }
+      if (e.affectsConfiguration("pomocat.mixEvery45Minutes")) {
+        scheduleMix();
       }
       // cat first: the state posted by the timer then redraws the mood with the new name
       view.refreshCat();

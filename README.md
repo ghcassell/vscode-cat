@@ -51,6 +51,7 @@ palette:
 - `PomoCat: Pet the Cat`
 - `PomoCat: Unleash the Cats (preview the alert)`
 - `PomoCat: Show the Cat`
+- `PomoCat: Mix Luci and Lili Now`
 
 The status bar shows the remaining time; click it to start or pause.
 
@@ -67,6 +68,7 @@ The status bar shows the remaining time; click it to start or pause.
 | `pomocat.showStatusBar` | `true` | Show the timer in the status bar |
 | `pomocat.alertStyle` | `takeover` | `takeover`, `notification`, `both` or `none` |
 | `pomocat.alertCats` | `6` | How many cats appear during the takeover |
+| `pomocat.mixEvery45Minutes` | `true` | Every 45 min, Luci and Lili each peek, sit or drop in a tab that closes itself |
 | `pomocat.snoozeMinutes` | `5` | Minutes added when you ask for more time |
 | `pomocat.cat` | `luci` | Which cat you get: `luci` or `lili` |
 | `pomocat.catName` | *(empty)* | Your cat's name; empty uses the cat's own |
